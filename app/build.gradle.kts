@@ -19,8 +19,8 @@ android {
         applicationId = "com.duoc.pokecrud"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -65,4 +65,7 @@ dependencies {
     implementation("androidx.navigation:navigation-compose:2.9.8")
     // Extiende los iconos
     implementation("androidx.compose.material:material-icons-extended-android:1.7.8")
+    // Coil: libreria para cargar imagenes desde URIs locales o URLs de forma eficiente.
+    // AsyncImage maneja carga asincrona, cache y estados de carga/error automaticamente.
+    implementation("io.coil-kt:coil-compose:2.7.0")
 }

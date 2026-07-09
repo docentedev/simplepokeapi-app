@@ -9,5 +9,8 @@ data class ProductoEntity(
     val id: Int = 0,
     val nombre: String,
     val precio: Double,
-    val stock: Int
+    val stock: Int,
+    // URI de la imagen seleccionada desde la galeria del dispositivo.
+    // Es nullable porque es opcional: un producto puede no tener foto.
+    val imagenUri: String? = null
 )

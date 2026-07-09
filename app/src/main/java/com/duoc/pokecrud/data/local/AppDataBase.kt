@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch // Lanza/inicia la corrutina de forma asíncron
 // 3. CONFIGURACIÓN DE LA BASE DE DATOS (Anotación con metadatos indispensables para Room)
 @Database(
     entities = [ProductoEntity::class], // Arreglo/Lista de todas las tablas que manejará la BD. Aquí agregas más si creas más entidades.
-    version = 1,                        // Número de versión. Si agregas o borras columnas en tus tablas a futuro, debes subirlo (2, 3, etc.).
+    version = 2,                        // Subimos la version porque agregamos la columna imagenUri a ProductoEntity.
     exportSchema = false                // Deshabilita la exportación del diseño de la BD a un archivo JSON en tu PC (ahorra espacio y configuración).
 )
 // Definimos la clase abstracta. Es abstracta porque Room se encargará de escribir el código real por debajo.

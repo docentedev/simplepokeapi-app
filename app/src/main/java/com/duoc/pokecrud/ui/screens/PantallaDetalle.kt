@@ -23,6 +23,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -95,6 +99,17 @@ fun PantallaDetalle(
                     Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(text = "Nombre", style = MaterialTheme.typography.labelSmall)
                         Text(text = p.nombre, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+                // Imagen del producto (solo si tiene una foto guardada).
+                if (p.imagenUri != null) {
+                    Card(modifier = Modifier.fillMaxWidth()) {
+                        AsyncImage(
+                            model = p.imagenUri,
+                            contentDescription = "Foto de ${p.nombre}",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxWidth().height(200.dp)
+                        )
                     }
                 }
                 Card(modifier = Modifier.fillMaxWidth()) {

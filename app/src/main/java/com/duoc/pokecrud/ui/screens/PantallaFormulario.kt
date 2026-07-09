@@ -7,6 +7,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.AddPhotoAlternate
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
@@ -21,6 +28,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.layout.ContentScale
+import coil.compose.AsyncImage
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -52,6 +64,17 @@ fun PantallaFormulario(
     var nombre by remember { mutableStateOf("") }
     var precio by remember { mutableStateOf("") }
     var stock  by remember { mutableStateOf("") }
+    // URI de la imagen seleccionada. Empieza en null (sin foto).
+    var imagenUri by remember { mutableStateOf<String?>(null) }
+
+    // Launcher del selector de galeria del sistema.
+    // Cuando el usuario elige una imagen, 'uri' llega con la direccion local del archivo.
+    // Si cancela, llega null y no hacemos nada.
+    val galeriaLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) imagenUri = uri.toString()
+    }
 
     // LaunchedEffect: bloque de código asíncrono que se ejecuta una vez cuando 'id' cambia.
     // Si id es null (modo crear), no hace nada y los campos quedan vacíos.
@@ -63,6 +86,7 @@ fun PantallaFormulario(
                 nombre = producto.nombre
                 precio = producto.precio.toString()
                 stock  = producto.stock.toString()
+                    imagenUri = producto.imagenUri
             }
         }
     }
@@ -134,6 +158,55 @@ fun PantallaFormulario(
         ) {
             // OutlinedTextField: campo de texto con borde. Cada uno está ligado a su variable de estado.
             // 'onValueChange' se llama en cada tecla presionada y actualiza el estado local.
+            // SELECTOR DE FOTO
+            // Muestra la imagen seleccionada o un placeholder con icono de camara si no hay ninguna.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .border(1.dp, MaterialTheme.colorScheme.outline, MaterialTheme.shapes.medium)
+            ) {
+                if (imagenUri != null) {
+                    // AsyncImage (Coil): carga la imagen desde la URI local de forma asincrona.
+                    AsyncImage(
+                        model = imagenUri,
+                        contentDescription = "Foto del producto",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    // Placeholder cuando no hay imagen seleccionada.
+                    IconButton(
+                        onClick = {
+                            galeriaLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        modifier = Modifier.fillMaxWidth().height(180.dp)
+                    ) {
+                        Icon(
+                            Icons.Filled.AddPhotoAlternate,
+                            contentDescription = "Agregar foto",
+                            modifier = Modifier.size(48.dp),
+                            tint = MaterialTheme.colorScheme.outline
+                        )
+                    }
+                }
+            }
+            // Boton para cambiar la foto (visible solo si ya hay una seleccionada).
+            if (imagenUri != null) {
+                TextButton(
+                    onClick = {
+                        galeriaLauncher.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(Icons.Filled.AddPhotoAlternate, contentDescription = null)
+                    Text(" Cambiar foto")
+                }
+            }
             OutlinedTextField(
                 value = nombre,
                 onValueChange = { nombre = it },
@@ -167,7 +240,8 @@ fun PantallaFormulario(
                                 id     = id ?: 0,
                                 nombre = nombre,
                                 precio = precio.toDoubleOrNull() ?: 0.0,
-                                stock  = stock.toIntOrNull() ?: 0
+                                stock  = stock.toIntOrNull() ?: 0,
+                                imagenUri = imagenUri
                             )
                         )
                         alVolver()
