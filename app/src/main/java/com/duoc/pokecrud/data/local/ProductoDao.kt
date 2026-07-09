@@ -20,7 +20,7 @@ interface ProductoDao {
 
     // El on conflict si da error, va a reemplazar por ejemplo el id con el siguiente de la secuencia
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertar(p: ProductoEntity): ProductoEntity?
+    suspend fun insertar(p: ProductoEntity): Long
 
     @Update
     suspend fun actualizar(p: ProductoEntity)
